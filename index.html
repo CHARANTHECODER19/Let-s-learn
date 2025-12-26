@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Learning & Utility Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+:root{
+--bg:#f1f3f4; --card:#fff; --text:#202124; --sub:#5f6368; --primary:#1a73e8;
+}
+body.dark{
+--bg:#202124; --card:#303134; --text:#e8eaed; --sub:#9aa0a6; --primary:#8ab4f8;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Roboto,sans-serif;}
+body{background:var(--bg);color:var(--text);display:flex;min-height:100vh;transition:.3s;}
+.sidebar{
+width:250px;background:var(--card);padding:20px;display:flex;flex-direction:column;gap:15px;box-shadow:2px 0 8px rgba(0,0,0,.1);}
+.sidebar h1{font-size:1.5rem;font-weight:500;margin-bottom:20px;text-align:center;}
+.sidebar button{display:flex;align-items:center;gap:10px;padding:10px;border:none;border-radius:12px;background:#e8eaed;color:#202124;cursor:pointer;font-weight:500;}
+.sidebar button.active, .sidebar button:hover{background:var(--primary);color:#fff;}
+.main{flex:1;padding:20px;overflow:auto;}
+.card{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 1px 6px rgba(0,0,0,.15);margin-bottom:20px;transition:.2s;}
+.card h2{font-size:1.2rem;font-weight:500;margin-bottom:10px;}
+input,select,button{width:100%;padding:10px;margin:6px 0;border-radius:20px;border:1px solid #dadce0;font-size:.9rem;background:none;color:var(--text);}
+button{background:var(--primary);color:#fff;cursor:pointer;}
+button:hover{opacity:.9;}
+.result{margin-top:10px;font-weight:500;}
+#display{width:100%;height:50px;font-size:1.2rem;padding:10px;border:none;outline:none;text-align:right;margin-bottom:10px;background:#f8f9fa;border-radius:10px;}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.grid button{padding:15px;border-radius:10px;border:none;background:#e8eaed;cursor:pointer;}
+.grid button.op{background:#d2e3fc;color:#174ea6;}
+.grid button.equal{background:var(--primary);color:#fff;}
+.toggle{border:none;background:var(--primary);color:#fff;padding:8px 14px;border-radius:20px;cursor:pointer;margin-top:20px;}
+@media(max-width:900px){body{flex-direction:column;}.sidebar{width:100%;flex-direction:row;overflow-x:auto;padding:10px;} .sidebar button{flex:1;justify-content:center;white-space:nowrap;}}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+<h1>Life Portal</h1>
+<button class="active" onclick="showTab('calculator')"><i class="fas fa-calculator"></i>Calculator</button>
+<button onclick="showTab('converter')"><i class="fas fa-ruler-combined"></i>Converter</button>
+<button onclick="showTab('graph')"><i class="fas fa-chart-line"></i>Graph</button>
+<button onclick="showTab('formulas')"><i class="fas fa-book"></i>Formulas</button>
+<button onclick="showTab('periodic')"><i class="fas fa-atom"></i>Periodic Table</button>
+<button onclick="showTab('texttools')"><i class="fas fa-font"></i>Text Tools</button>
+<button onclick="showTab('date')"><i class="fas fa-calendar"></i>Date & Time</button>
+<button onclick="showTab('finance')"><i class="fas fa-coins"></i>Finance</button>
+<button onclick="showTab('health')"><i class="fas fa-heartbeat"></i>Health</button>
+<button onclick="showTab('extras')"><i class="fas fa-wand-magic-sparkles"></i>Extras</button>
+<button class="toggle" onclick="toggleMode()">☀ / 🌙</button>
+</div>
+
+<div class="main">
+<!-- Scientific Calculator -->
+<div class="card tab" id="calculator">
+<h2>Scientific Calculator</h2>
+<input id="display" readonly>
+<div class="grid">
+<button onclick="clr()">C</button>
+<button onclick="del()">⌫</button>
+<button onclick="add('(')">(</button>
+<button onclick="add(')')">)</button>
+<button onclick="add('sin(')">sin</button>
+<button onclick="add('cos(')">cos</button>
+<button onclick="add('tan(')">tan</button>
+<button onclick="add('/')">÷</button>
+<button onclick="add('log(')">log</button>
+<button onclick="add('ln(')">ln</button>
+<button onclick="add('*')">×</button>
+<button onclick="add('-')">−</button>
+<button onclick="add('√(')">√</button>
+<button onclick="add('^')">xʸ</button>
+<button onclick="add('+')">+</button>
+<button onclick="calc()" class="equal">=</button>
+<button onclick="add('7')">7</button>
+<button onclick="add('8')">8</button>
+<button onclick="add('9')">9</button>
+<button onclick="add('%')">%</button>
+<button onclick="add('4')">4</button>
+<button onclick="add('5')">5</button>
+<button onclick="add('6')">6</button>
+<button onclick="add('π')">π</button>
+<button onclick="add('1')">1</button>
+<button onclick="add('2')">2</button>
+<button onclick="add('3')">3</button>
+<button onclick="add('e')">e</button>
+<button onclick="add('0')" style="grid-column:span 2">0</button>
+<button onclick="add('.')">.</button>
+</div>
+</div>
+
+<!-- Unit Converter -->
+<div class="card tab" id="converter" style="display:none">
+<h2>Unit Converter</h2>
+<select id="type" onchange="updateUnits()">
+<option value="length">Length</option>
+<option value="weight">Weight</option>
+<option value="temp">Temperature</option>
+<option value="speed">Speed</option>
+<option value="time">Time</option>
+<option value="volume">Volume</option>
+</select>
+<input type="number" id="value" placeholder="Enter value" oninput="convert()">
+<select id="from"></select>
+<select id="to"></select>
+<div class="result" id="result">Result:</div>
+</div>
+
+<!-- Graph Plotter -->
+<div class="card tab" id="graph" style="display:none">
+<h2>Graph Plotter</h2>
+<p>Enter function in terms of x (e.g., sin(x), x^2 + 2*x):</p>
+<input type="text" id="func" placeholder="f(x)=">
+<canvas id="graphCanvas" width="600" height="400" style="border:1px solid var(--sub);border-radius:10px;"></canvas>
+<button onclick="drawGraph()">Plot Graph</button>
+</div>
+
+<!-- Formulas -->
+<div class="card tab" id="formulas" style="display:none">
+<h2>Formulas Reference</h2>
+<ul>
+<li><b>Physics:</b> F=ma, E=mc², v=u+at</li>
+<li><b>Chemistry:</b> PV=nRT, Molarity=Moles/L</li>
+<li><b>Math:</b> a²+b²=c², Quadratic: ax²+bx+c=0</li>
+<li><b>Geometry:</b> Area=½×base×height, Circumference=2πr</li>
+</ul>
+</div>
+
+<!-- Periodic Table -->
+<div class="card tab" id="periodic" style="display:none">
+<h2>Periodic Table</h2>
+<p>Basic element reference:</p>
+<table border="1" style="width:100%;border-collapse:collapse;text-align:center;">
+<tr><th>H</th><td>Hydrogen</td><td>1</td></tr>
+<tr><th>He</th><td>Helium</td><td>2</td></tr>
+<tr><th>Li</th><td>Lithium</td><td>3</td></tr>
+<tr><th>Be</th><td>Beryllium</td><td>4</td></tr>
+<tr><th>B</th><td>Boron</td><td>5</td></tr>
+<tr><th>C</th><td>Carbon</td><td>6</td></tr>
+<tr><th>N</th><td>Nitrogen</td><td>7</td></tr>
+<tr><th>O</th><td>Oxygen</td><td>8</td></tr>
+<tr><th>F</th><td>Fluorine</td><td>9</td></tr>
+<tr><th>Ne</th><td>Neon</td><td>10</td></tr>
+</table>
+</div>
+
+<!-- Text Tools -->
+<div class="card tab" id="texttools" style="display:none">
+<h2>Text & Language Tools</h2>
+<textarea id="textInput" placeholder="Type text here..." rows="5"></textarea>
+<button onclick="wordCount()">Word Count</button>
+<button onclick="charCount()">Character Count</button>
+<div class="result" id="textResult"></div>
+</div>
+
+<!-- Date & Time -->
+<div class="card tab" id="date" style="display:none">
+<h2>Date & Time Calculator</h2>
+<label>Calculate Age:</label>
+<input type="date" id="dob" onchange="calcAge()">
+<div class="result" id="ageResult"></div>
+<label>Days Between Dates:</label>
+<input type="date" id="date1">
+<input type="date" id="date2">
+<button onclick="daysBetween()">Calculate</button>
+<div class="result" id="daysResult"></div>
+<label>Day of Week:</label>
+<input type="date" id="dow">
+<button onclick="dayOfWeek()">Find Day</button>
+<div class="result" id="dowResult"></div>
+<label>Leap Year Check:</label>
+<input type="number" id="year" placeholder="Enter year">
+<button onclick="leapCheck()">Check</button>
+<div class="result" id="leapResult"></div>
+<label>Add/Subtract Days:</label>
+<input type="date" id="baseDate">
+<input type="number" id="daysAdd" placeholder="Number of days">
+<button onclick="addDays()">Compute</button>
+<div class="result" id="addResult"></div>
+</div>
+
+<!-- Finance -->
+<div class="card tab" id="finance" style="display:none">
+<h2>Finance Toolkit</h2>
+<input type="number" id="principal" placeholder="Principal (₹)">
+<input type="number" id="rate" placeholder="Annual Interest Rate (%)">
+<input type="number" id="months" placeholder="Duration (Months)">
+<button onclick="calculateEMI()">Calculate EMI</button>
+<div class="result" id="emiResult"></div>
+<input type="number" id="saveAmount" placeholder="Monthly Savings (₹)">
+<input type="number" id="saveRate" placeholder="Annual Interest Rate (%)">
+<input type="number" id="saveYears" placeholder="Years">
+<button onclick="calculateSavings()">Calculate Savings</button>
+<div class="result" id="saveResult"></div>
+</div>
+
+<!-- Health -->
+<div class="card tab" id="health" style="display:none">
+<h2>Health Toolkit</h2>
+<input type="number" id="bmiWeight" placeholder="Weight (kg)">
+<input type="number" id="bmiHeight" placeholder="Height (m)">
+<button onclick="calculateBMI()">BMI</button>
+<div class="result" id="bmiResult"></div>
+<input type="number" id="bmrWeight" placeholder="Weight (kg)">
+<input type="number" id="bmrHeight" placeholder="Height (cm)">
+<input type="number" id="bmrAge" placeholder="Age">
+<select id="bmrGender"><option value="male">Male</option><option value="female">Female</option></select>
+<button onclick="calculateBMR()">BMR</button>
+<div class="result" id="bmrResult"></div>
+<input type="number" id="iwHeight" placeholder="Height (cm)">
+<select id="iwGender"><option value="male">Male</option><option value="female">Female</option></select>
+<button onclick="idealWeight()">Ideal Weight</button>
+<div class="result" id="iwResult"></div>
+</div>
+
+<!-- Extras -->
+<div class="card tab" id="extras" style="display:none">
+<h2>Extras</h2>
+<button onclick="generatePassword()">Password Generator</button>
+<div class="result" id="extrasMsg"></div>
+</div>
+
+</div>
+
+<script
